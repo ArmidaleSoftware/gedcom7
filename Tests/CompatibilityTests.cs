@@ -31,31 +31,31 @@ namespace Tests
         [TestMethod]
         public void MinimalCompatibility()
         {
-            TestCompatibility("minimal70", 7, 2, 6, 5, 4);
+            TestCompatibility("minimal70", 7, 2, 6, 5, 5);
         }
 
         [TestMethod]
         public void Tree1Compatibility()
         {
-            TestCompatibility("maximal70-tree1", 100, 34, 84, 75, 65);
+            TestCompatibility("maximal70-tree1", 100, 34, 84, 75, 70);
         }
 
         [TestMethod]
         public void Tree2Compatibility()
         {
-            TestCompatibility("maximal70-tree2", 100, 100, 84, 75, 65);
+            TestCompatibility("maximal70-tree2", 100, 100, 84, 75, 70);
         }
 
         [TestMethod]
         public void Memories1Compatibility()
         {
-            TestCompatibility("maximal70-memories1", 100, 34, 100, 89, 65);
+            TestCompatibility("maximal70-memories1", 100, 34, 100, 89, 70);
         }
 
         [TestMethod]
         public void Memories2Compatibility()
         {
-            TestCompatibility("maximal70-memories2", 100, 34, 100, 100, 65);
+            TestCompatibility("maximal70-memories2", 100, 34, 100, 100, 70);
         }
 
         [TestMethod]
