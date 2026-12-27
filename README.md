@@ -17,6 +17,7 @@ The same Gedcom7 library is used by the online web site tools:
 
 - Windows 10 or above, or Ubuntu
 - [Visual Studio 2022](https://visualstudio.microsoft.com/downloads/), any edition (the free Community edition will do)
+- This repository must be cloned recursively, or else you must run `git submodule update --recursive --init` after cloning.
 
 # GedValidate Command-line Tool Usage
 
