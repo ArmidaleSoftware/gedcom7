@@ -31,6 +31,6 @@ updates:
       interval: "weekly"
       day: "saturday"
     groups:
-      actions:
+      nuget:
         patterns:
           - "*"
