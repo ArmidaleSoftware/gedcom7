@@ -9,7 +9,7 @@
 .*\.proj$
 .*\.csproj$
 .*\.rc$
-.*\.sln$
+.*\.slnx$
 .*\.vsdx$
 
 # Other Files

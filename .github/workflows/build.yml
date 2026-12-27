@@ -32,7 +32,7 @@ jobs:
     runs-on: windows-2022
     env:
       # Path to the solution file relative to the root of the project.
-      SOLUTION_FILE_PATH: Gedcom7.sln
+      SOLUTION_FILE_PATH: Gedcom7.slnx
 
       # Configuration type to build.
       # You can convert this to a build matrix if you need coverage of multiple configuration types.
@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Path to the solution file relative to the root of the project.
-      SOLUTION_FILE_PATH: Gedcom7.sln
+      SOLUTION_FILE_PATH: Gedcom7.slnx
 
       # Configuration type to build.
       # You can convert this to a build matrix if you need coverage of multiple configuration types.
