@@ -16,7 +16,8 @@ on:
 
 env:
   SOLUTION_FILE_PATH: Gedcom7.slnx
-  DOTNET_CORE_VERSION: 6.0.x
+  DOTNET_CORE_VERSION: 9.0.321
+  DOTNET_8_SDK_VERSION: 8.0.428
   BUILD_CONFIGURATION: Release
 
 permissions:
@@ -25,6 +26,9 @@ permissions:
 jobs:
   deploy:
     runs-on: windows-2022
+    env:
+      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+      DOTNET_MSBUILD_SDK_RESOLVER_CLI_DIR: ${{ runner.temp }}/dotnet
     steps:
       - id: skip_check
         uses: fkirc/skip-duplicate-actions@v5
@@ -92,6 +96,14 @@ jobs:
         if: steps.skip_check.outputs.should_skip != 'true'
         uses: darenm/Setup-VSTest@v1
 
+      - name: Set up .NET
+        if: steps.skip_check.outputs.should_skip != 'true'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
+        with:
+          dotnet-version: |
+            ${{ env.DOTNET_8_SDK_VERSION }}
+            ${{ env.DOTNET_CORE_VERSION }}
+
       - name: Restore NuGet packages
         if: steps.skip_check.outputs.should_skip != 'true'
         working-directory: ${{env.GITHUB_WORKSPACE}}
@@ -143,6 +155,8 @@ jobs:
   deploy-ubuntu:
     needs: deploy
     runs-on: ubuntu-latest
+    env:
+      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
     steps:
       - id: skip_check
         uses: fkirc/skip-duplicate-actions@v5
@@ -158,6 +172,14 @@ jobs:
       - name: Install Native AOT prerequisites
         if: steps.skip_check.outputs.should_skip != 'true'
         run: sudo apt-get install -y clang zlib1g-dev
+
+      - name: Set up .NET
+        if: steps.skip_check.outputs.should_skip != 'true'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
+        with:
+          dotnet-version: |
+            ${{ env.DOTNET_8_SDK_VERSION }}
+            ${{ env.DOTNET_CORE_VERSION }}
 
       - name: Restore NuGet packages
         if: steps.skip_check.outputs.should_skip != 'true'
