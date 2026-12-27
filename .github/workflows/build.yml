@@ -31,8 +31,10 @@ jobs:
         configurations: [Debug, Release]
     runs-on: windows-2022
     env:
+      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+
       # Path to the solution file relative to the root of the project.
-      SOLUTION_FILE_PATH: Gedcom7.sln
+      SOLUTION_FILE_PATH: Gedcom7.slnx
 
       # Configuration type to build.
       # You can convert this to a build matrix if you need coverage of multiple configuration types.
@@ -50,6 +52,14 @@ jobs:
         if: steps.skip_check.outputs.should_skip != 'true'
         with:
           submodules: 'recursive'
+
+      - name: Set up .NET
+        if: steps.skip_check.outputs.should_skip != 'true'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
+        with:
+          dotnet-version: |
+            8.0.428
+            9.0.321
 
       - name: Restore NuGet packages
         if: steps.skip_check.outputs.should_skip != 'true'
@@ -97,8 +107,10 @@ jobs:
         configurations: [Debug, Release]
     runs-on: ubuntu-latest
     env:
+      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+
       # Path to the solution file relative to the root of the project.
-      SOLUTION_FILE_PATH: Gedcom7.sln
+      SOLUTION_FILE_PATH: Gedcom7.slnx
 
       # Configuration type to build.
       # You can convert this to a build matrix if you need coverage of multiple configuration types.
@@ -116,6 +128,14 @@ jobs:
         if: steps.skip_check.outputs.should_skip != 'true'
         with:
           submodules: 'recursive'
+
+      - name: Set up .NET
+        if: steps.skip_check.outputs.should_skip != 'true'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
+        with:
+          dotnet-version: |
+            8.0.428
+            9.0.321
 
       - name: Restore NuGet packages
         if: steps.skip_check.outputs.should_skip != 'true'
