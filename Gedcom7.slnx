@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="Gedcom551/Gedcom551.csproj" />
+  <Project Path="Gedcom7/Gedcom7.csproj" />
+  <Project Path="GedcomCommon/GedcomCommon.csproj" />
+  <Project Path="GedcomLoader/GedcomLoader.csproj" />
+  <Project Path="GedCompare/GedCompare.csproj" />
+  <Project Path="GedValidate/GedValidate.csproj" />
+  <Project Path="Tests/Tests.csproj" />
+</Solution>
