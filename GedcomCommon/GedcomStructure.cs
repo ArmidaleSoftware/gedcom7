@@ -378,7 +378,7 @@ namespace GedcomCommon
                 return true;
             }
 
-            if (version == GedcomVersion.V70)
+            if (version != GedcomVersion.V551)
             {
                 Regex regex = new Regex(@"^([<>] )?(\d+y( \d+m)?( \d+w)?( \d+d)?|\d+m( \d+w)?( \d+d)?|\d+w( \d+d)?|\d+d)$");
                 return regex.IsMatch(value);
@@ -879,7 +879,7 @@ namespace GedcomCommon
                         return ErrorMessage("Xref must start and end with @");
                     }
                     string value = this.Xref.Substring(1, this.Xref.Length - 2);
-                    if (file.GedcomVersion == GedcomVersion.V70)
+                    if (file.GedcomVersion != GedcomVersion.V551)
                     {
                         if (this.Xref == "@VOID@")
                         {

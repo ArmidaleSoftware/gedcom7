@@ -148,7 +148,7 @@ namespace Gedcom7
             GedcomStructure gedc = head.FindFirstSubstructure("GEDC");
             GedcomStructure vers = gedc.FindFirstSubstructure("VERS");
             if (vers.LineVal != "7.0" && vers.LineVal != "7.1") {
-                errors.Add(vers.ErrorMessage("gedcom.ged is version " + vers.LineVal + " and should be 7.0"));
+                errors.Add(vers.ErrorMessage("gedcom.ged is version " + vers.LineVal + " and should be 7.0 or 7.1"));
             }
 
             // Validate that referenced local files exist in the archive.
