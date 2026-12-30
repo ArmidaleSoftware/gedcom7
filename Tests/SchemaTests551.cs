@@ -191,6 +191,26 @@ namespace Tests
         }
 
         [TestMethod]
+        public void ValidatePointerNotePayloadResolvesRecord()
+        {
+            ValidateGedcomText(@"0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @I1@ INDI
+1 NOTE @N1@
+0 TRLR
+", "Line 5: @N1@ has no associated record");
+            ValidateGedcomText(@"0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @I1@ INDI
+1 NOTE @N1@
+0 @N1@ NOTE Note text
+0 TRLR
+");
+        }
+
+        [TestMethod]
         public void ValidateSpacing()
         {
             // Leading whitespace is valid prior to 7.0 but not in 7.0.

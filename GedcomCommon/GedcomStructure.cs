@@ -103,7 +103,7 @@ namespace GedcomCommon
                     foreach (string substructureUri in this.Superstructure?.Schema.Substructures.Keys)
                     {
                         var schema = GedcomStructureSchema.GetSchema(substructureUri);
-                        if (schema.StandardTag == this.Tag)
+                        if ((schema.StandardTag == this.Tag) && (schema.HasPointer == isPointer))
                         {
                             this.Schema = schema;
                             return;

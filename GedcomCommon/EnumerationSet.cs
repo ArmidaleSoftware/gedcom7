@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: MIT
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using YamlDotNet.RepresentationModel;
 
@@ -42,6 +41,11 @@ namespace GedcomCommon
 
         static Dictionary<string, EnumerationSet> s_EnumerationSets = new Dictionary<string, EnumerationSet>();
 
+        /// <summary>
+        /// Loads all enumeration values and standard enumeration sets for the specified GEDCOM version.
+        /// </summary>
+        /// <param name="version">The GEDCOM version whose enumeration-set definitions are loaded.</param>
+        /// <param name="gedcomRegistriesPath">The path containing the GEDCOM registries files.</param>
         public static void LoadAll(GedcomVersion version, string gedcomRegistriesPath)
         {
             if (s_EnumerationSets.Count > 0)
