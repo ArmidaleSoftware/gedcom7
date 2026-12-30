@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: MIT
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using YamlDotNet.RepresentationModel;
 
@@ -40,22 +39,29 @@ namespace GedcomCommon
             }
         }
 
-        static Dictionary<string, EnumerationSet> s_EnumerationSets = new Dictionary<string, EnumerationSet>();
+        static readonly Dictionary<GedcomVersion, Dictionary<string, EnumerationSet>> s_EnumerationSetsByVersion = new Dictionary<GedcomVersion, Dictionary<string, EnumerationSet>>();
 
         /// <summary>
-        /// Check whether this schema applies to a given GEDCOM version.
+        /// Loads all enumeration values and standard enumeration sets for the specified GEDCOM version.
         /// </summary>
-        /// <param name="version">GEDCOM version</param>
-        /// <returns>true if applies, false if not</returns>
-        private bool HasVersion(GedcomVersion version) => GedcomStructureSchema.UriHasVersion(this.Uri, version);
-
+        /// <param name="version">The GEDCOM version whose enumeration-set definitions are loaded.</param>
+        /// <param name="gedcomRegistriesPath">The path containing the GEDCOM registries files.</param>
         public static void LoadAll(GedcomVersion version, string gedcomRegistriesPath)
         {
-            if (s_EnumerationSets.Count > 0)
+            if (s_EnumerationSetsByVersion.ContainsKey(version))
             {
                 return;
             }
+            if (version == GedcomVersion.V551)
+            {
+                s_EnumerationSetsByVersion.Add(version, new Dictionary<string, EnumerationSet>());
+                return;
+            }
             EnumerationValue.LoadAll(gedcomRegistriesPath);
+
+            // Read the manifest file to get the list of enumeration-set files for this version.
+            var enumSetFiles = GedcomStructureSchema.LoadManifestFilenames(gedcomRegistriesPath, version, "enumeration-set/standard/");
+
             var path = Path.Combine(gedcomRegistriesPath, "enumeration-set", "standard");
             string[] files;
             try
@@ -67,23 +73,28 @@ namespace GedcomCommon
                 Console.WriteLine(ex.Message);
                 return;
             }
+            var enumerationSets = new Dictionary<string, EnumerationSet>();
             foreach (string filename in files)
             {
+                // Only load files that are in the manifest.
+                var justFilename = Path.GetFileName(filename);
+                if (!enumSetFiles.Contains(justFilename))
+                {
+                    continue;
+                }
+
                 var yamlStream = new YamlStream();
                 using var reader = new StreamReader(filename);
                 yamlStream.Load(reader);
                 var mapping = (YamlMappingNode)yamlStream.Documents[0].RootNode;
                 var dictionary = GedcomStructureSchema.YamlNodeToDictionary(mapping);
                 var schema = new EnumerationSet(dictionary);
-                if (!schema.HasVersion(version))
-                {
-                    continue;
-                }
-                s_EnumerationSets.Add(schema.Uri, schema);
+                enumerationSets.Add(schema.Uri, schema);
             }
+            s_EnumerationSetsByVersion.Add(version, enumerationSets);
         }
 
-        public static EnumerationSet GetEnumerationSet(string uri) => s_EnumerationSets[uri];
+        public static EnumerationSet GetEnumerationSet(GedcomVersion version, string uri) => s_EnumerationSetsByVersion[version][uri];
 
         public bool IsValidValue(string value)
         {

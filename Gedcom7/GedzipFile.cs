@@ -61,11 +61,17 @@ namespace Gedcom7
                 if (entry.FullName == "gedcom.ged")
                 {
                     using (Stream stream = entry.Open())
+                    using (MemoryStream buffer = new MemoryStream())
                     {
                         this.GedcomFile = fileFactory.CreateGedcomFile();
-                        using (StreamReader streamReader = new StreamReader(stream))
+
+                        // Version detection rewinds the reader, so read the entry into memory first.
+                        stream.CopyTo(buffer);
+                        buffer.Position = 0;
+
+                        using (StreamReader streamReader = new StreamReader(buffer))
                         {
-                            List<string> errors = this.GedcomFile.LoadFromStreamReader(streamReader, GedcomVersion.V70, GedcomRegistriesPath);
+                            List<string> errors = this.GedcomFile.LoadFromStreamReader(streamReader, GedcomVersion.Unknown, GedcomRegistriesPath);
                             return errors;
                         }
                     }
@@ -141,8 +147,8 @@ namespace Gedcom7
             GedcomStructure head = this.GedcomFile.Head;
             GedcomStructure gedc = head.FindFirstSubstructure("GEDC");
             GedcomStructure vers = gedc.FindFirstSubstructure("VERS");
-            if (vers.LineVal != "7.0") {
-                errors.Add(vers.ErrorMessage("gedcom.ged is version " + vers.LineVal + " and should be 7.0"));
+            if (vers.LineVal != "7.0" && vers.LineVal != "7.1") {
+                errors.Add(vers.ErrorMessage("gedcom.ged is version " + vers.LineVal + " and should be 7.0 or 7.1"));
             }
 
             // Validate that referenced local files exist in the archive.

@@ -39,22 +39,24 @@ namespace GedcomCommon
             }
         }
 
-        static Dictionary<string, CalendarSchema> s_CalendarsByTag = new Dictionary<string, CalendarSchema>();
-
-        /// <summary>
-        /// Check whether this schema applies to a given GEDCOM version.
-        /// </summary>
-        /// <param name="version">GEDCOM version</param>
-        /// <returns>true if applies, false if not</returns>
-        private bool HasVersion(GedcomVersion version) => GedcomStructureSchema.UriHasVersion(this.Uri, version);
+        static readonly Dictionary<GedcomVersion, Dictionary<string, CalendarSchema>> s_CalendarsByVersion = new Dictionary<GedcomVersion, Dictionary<string, CalendarSchema>>();
 
         public static void LoadAll(GedcomVersion version, string gedcomRegistriesPath)
         {
-            if (s_CalendarsByTag.Count > 0)
+            if (s_CalendarsByVersion.ContainsKey(version))
             {
                 return;
             }
             MonthSchema.LoadAll(gedcomRegistriesPath);
+            if (version == GedcomVersion.V551)
+            {
+                s_CalendarsByVersion.Add(version, new Dictionary<string, CalendarSchema>());
+                return;
+            }
+
+            // Read the manifest file to get the list of calendar files for this version.
+            var calendarFiles = GedcomStructureSchema.LoadManifestFilenames(gedcomRegistriesPath, version, "calendar/standard/");
+
             var path = Path.Combine(gedcomRegistriesPath, "calendar/standard");
             string[] files;
             try
@@ -66,31 +68,37 @@ namespace GedcomCommon
                 Console.WriteLine(ex.Message);
                 return;
             }
+            var calendars = new Dictionary<string, CalendarSchema>();
             foreach (string filename in files)
             {
+                // Only load files that are in the manifest.
+                var justFilename = Path.GetFileName(filename);
+                if (!calendarFiles.Contains(justFilename))
+                {
+                    continue;
+                }
+
                 var yamlStream = new YamlStream();
                 using var reader = new StreamReader(filename);
                 yamlStream.Load(reader);
                 var mapping = (YamlMappingNode)yamlStream.Documents[0].RootNode;
                 var dictionary = GedcomStructureSchema.YamlNodeToDictionary(mapping);
                 var schema = new CalendarSchema(dictionary);
-                if (!schema.HasVersion(version))
-                {
-                    continue;
-                }
-                s_CalendarsByTag.Add(schema.StandardTag, schema);
+                calendars.Add(schema.StandardTag, schema);
             }
+            s_CalendarsByVersion.Add(version, calendars);
         }
 
         public static void AddOldCalendar(Dictionary<object, object> dictionary)
         {
             var schema = new CalendarSchema(dictionary);
-            s_CalendarsByTag.Add(schema.StandardTag, schema);
+            s_CalendarsByVersion[GedcomVersion.V551].Add(schema.StandardTag, schema);
         }
 
-        public static bool IsValidCalendarTag(string tag) => s_CalendarsByTag.ContainsKey(tag);
+        public static bool IsValidCalendarTag(GedcomVersion version, string tag) => s_CalendarsByVersion[version].ContainsKey(tag);
 
-        public static CalendarSchema GetCalendarByTag(string tag) => s_CalendarsByTag[tag];
+        public static CalendarSchema GetCalendarByTag(GedcomVersion version, string tag) =>
+            s_CalendarsByVersion[version].TryGetValue(tag, out var schema) ? schema : null;
 
         public bool IsValidMonth(string value)
         {
