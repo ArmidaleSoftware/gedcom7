@@ -123,5 +123,28 @@ namespace Tests
                 Assert.AreEqual(expected, file.GedcomVersion, token);
             }
         }
+
+        [TestMethod]
+        public void SchemaAliasesAreClearedBetweenFiles()
+        {
+            const string uri = "https://gedcom.io/terms/v7/AGE";
+            foreach (var (firstVersion, secondVersion, tag) in new[]
+            {
+                ("7.0", "7.1", "_ALIAS70TO71"),
+                ("7.1", "7.0", "_ALIAS71TO70"),
+                ("7.0", "7.0", "_ALIAS70TO70"),
+            })
+            {
+                var first = new GedcomFile();
+                var firstErrors = first.LoadFromString($"0 HEAD\n1 GEDC\n2 VERS {firstVersion}\n1 SCHMA\n2 TAG {tag} {uri}\n0 @I1@ INDI\n1 {tag}\n0 TRLR\n");
+                Assert.HasCount(0, firstErrors);
+                Assert.AreEqual(uri, first.FindRecord("@I1@").FindFirstSubstructure(tag).Schema.Uri);
+
+                var second = new GedcomFile();
+                var secondErrors = second.LoadFromString($"0 HEAD\n1 GEDC\n2 VERS {secondVersion}\n0 @I1@ INDI\n1 {tag}\n0 TRLR\n");
+                Assert.HasCount(0, secondErrors);
+                Assert.IsNull(second.FindRecord("@I1@").FindFirstSubstructure(tag).Schema.Uri);
+            }
+        }
     }
 }

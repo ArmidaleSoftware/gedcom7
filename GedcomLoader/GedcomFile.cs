@@ -71,6 +71,7 @@ namespace GedcomLoader
         /// <returns>List of 0 or more error messages</returns>
         public List<string> LoadFromStreamReader(StreamReader reader, GedcomVersion gedcomVersion = GedcomVersion.Unknown, string gedcomRegistriesPath = null)
         {
+            GedcomStructureSchema.ClearSchemaAliases();
             string line;
 
             if (gedcomVersion != GedcomVersion.Unknown)

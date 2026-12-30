@@ -215,6 +215,8 @@ namespace GedcomCommon
 
         public const string RecordSuperstructureUri = "TOP";
 
+        public static void ClearSchemaAliases() => s_StructureSchemaAliases.Clear();
+
         /// <summary>
         /// Add a schema.
         /// </summary>
