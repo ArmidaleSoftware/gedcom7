@@ -34,7 +34,7 @@ namespace Gedcom551
         /// </summary>
         public static void AddOldCalendars()
         {
-            if (GedcomCommon.CalendarSchema.IsValidCalendarTag("@#DGREGORIAN@"))
+            if (GedcomCommon.CalendarSchema.IsValidCalendarTag(GedcomCommon.GedcomVersion.V551, "@#DGREGORIAN@"))
             {
                 // Already added.
                 return;

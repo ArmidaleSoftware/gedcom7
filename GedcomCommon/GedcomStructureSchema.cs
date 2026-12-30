@@ -195,7 +195,7 @@ namespace GedcomCommon
         public string Label { get; private set; }
         public string Payload { get; private set; }
         public string EnumerationSetUri { get; private set; }
-        public EnumerationSet EnumerationSet => EnumerationSet.GetEnumerationSet(EnumerationSetUri);
+        public EnumerationSet GetEnumerationSet(GedcomVersion version) => EnumerationSet.GetEnumerationSet(version, EnumerationSetUri);
         public bool HasPointer => (this.Payload != null) && this.Payload.StartsWith("@<") && this.Payload.EndsWith(">@");
         public Dictionary<string, GedcomStructureCountInfo> Substructures { get; private set; }
         public Dictionary<string, GedcomStructureCountInfo> Superstructures { get; private set; }

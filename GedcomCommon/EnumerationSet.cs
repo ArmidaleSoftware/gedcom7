@@ -39,7 +39,7 @@ namespace GedcomCommon
             }
         }
 
-        static Dictionary<string, EnumerationSet> s_EnumerationSets = new Dictionary<string, EnumerationSet>();
+        static readonly Dictionary<GedcomVersion, Dictionary<string, EnumerationSet>> s_EnumerationSetsByVersion = new Dictionary<GedcomVersion, Dictionary<string, EnumerationSet>>();
 
         /// <summary>
         /// Loads all enumeration values and standard enumeration sets for the specified GEDCOM version.
@@ -48,8 +48,13 @@ namespace GedcomCommon
         /// <param name="gedcomRegistriesPath">The path containing the GEDCOM registries files.</param>
         public static void LoadAll(GedcomVersion version, string gedcomRegistriesPath)
         {
-            if (s_EnumerationSets.Count > 0)
+            if (s_EnumerationSetsByVersion.ContainsKey(version))
             {
+                return;
+            }
+            if (version == GedcomVersion.V551)
+            {
+                s_EnumerationSetsByVersion.Add(version, new Dictionary<string, EnumerationSet>());
                 return;
             }
             EnumerationValue.LoadAll(gedcomRegistriesPath);
@@ -68,6 +73,7 @@ namespace GedcomCommon
                 Console.WriteLine(ex.Message);
                 return;
             }
+            var enumerationSets = new Dictionary<string, EnumerationSet>();
             foreach (string filename in files)
             {
                 // Only load files that are in the manifest.
@@ -83,11 +89,12 @@ namespace GedcomCommon
                 var mapping = (YamlMappingNode)yamlStream.Documents[0].RootNode;
                 var dictionary = GedcomStructureSchema.YamlNodeToDictionary(mapping);
                 var schema = new EnumerationSet(dictionary);
-                s_EnumerationSets.Add(schema.Uri, schema);
+                enumerationSets.Add(schema.Uri, schema);
             }
+            s_EnumerationSetsByVersion.Add(version, enumerationSets);
         }
 
-        public static EnumerationSet GetEnumerationSet(string uri) => s_EnumerationSets[uri];
+        public static EnumerationSet GetEnumerationSet(GedcomVersion version, string uri) => s_EnumerationSetsByVersion[version][uri];
 
         public bool IsValidValue(string value)
         {

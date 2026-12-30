@@ -458,7 +458,7 @@ namespace GedcomCommon
             // Get calendar schema.
             if (string.IsNullOrEmpty(calendar))
             {
-                if (version == GedcomVersion.V70)
+                if (version != GedcomVersion.V551)
                 {
                     calendar = "GREGORIAN";
                 }
@@ -467,7 +467,11 @@ namespace GedcomCommon
                     calendar = "@#DGREGORIAN@"; // GEDCOM 5.5.1 specific calendar tag.
                 }
             }
-            CalendarSchema calendarSchema = CalendarSchema.GetCalendarByTag(calendar);
+            CalendarSchema calendarSchema = CalendarSchema.GetCalendarByTag(version, calendar);
+            if (calendarSchema == null)
+            {
+                return false;
+            }
 
             // See if month is in the list.
             if (!string.IsNullOrEmpty(month) && !calendarSchema.IsValidMonth(month) && !month.StartsWith('_'))
@@ -613,7 +617,7 @@ namespace GedcomCommon
             if (match.Success)
             {
                 string modifier = match.Groups[1].Value;
-                return (version == GedcomVersion.V551) ? IsValidDate551Regex(match.Groups, 3) : IsValidDate7Regex(match.Groups, 3);
+                return IsValidDateRegex(version, match.Groups, 3);
             }
             return false;
         }
@@ -656,7 +660,7 @@ namespace GedcomCommon
         /// <param name="groups">Group collection to test</param>
         /// <param name="calendarIndex">Index of calendar in group collection</param>
         /// <returns>true if valid, false if not</returns>
-        private static bool IsValidDate7Regex(GroupCollection groups, int calendarIndex)
+        private static bool IsValidDate7Regex(GedcomVersion version, GroupCollection groups, int calendarIndex)
         {
             int offset = calendarIndex - 2;
             string calendar = groups[offset + 2].Value;
@@ -664,7 +668,7 @@ namespace GedcomCommon
             string month = groups[offset + 7].Value;
             uint year = uint.Parse(groups[offset + 10].Value);
             string epoch = groups[offset + 14].Value;
-            if (!IsValidDate(GedcomVersion.V70, calendar, day, month, year, epoch))
+            if (!IsValidDate(version, calendar, day, month, year, epoch))
             {
                 return false;
             }
@@ -680,7 +684,7 @@ namespace GedcomCommon
         /// <returns>true if valid, false if not</returns>
         private static bool IsValidDateRegex(GedcomVersion version, GroupCollection groups, int calendarIndex)
         {
-            return (version == GedcomVersion.V551) ? IsValidDate551Regex(groups, calendarIndex) : IsValidDate7Regex(groups, calendarIndex);
+            return (version == GedcomVersion.V551) ? IsValidDate551Regex(groups, calendarIndex) : IsValidDate7Regex(version, groups, calendarIndex);
         }
 
         /// <summary>
@@ -1126,7 +1130,7 @@ namespace GedcomCommon
                         }
                         break;
                     case "https://gedcom.io/terms/v7/type-Enum":
-                        if (!this.Schema.EnumerationSet.IsValidValue(this.LineVal))
+                        if (!this.Schema.GetEnumerationSet(file.GedcomVersion).IsValidValue(this.LineVal))
                         {
                             return ErrorMessage("\"" + this.LineVal + "\" is not a valid value for " + this.Tag);
                         }
@@ -1140,7 +1144,7 @@ namespace GedcomCommon
                             foreach (var value in values)
                             {
                                 string trimmedValue = value.Trim();
-                                if (!this.Schema.EnumerationSet.IsValidValue(trimmedValue))
+                                if (!this.Schema.GetEnumerationSet(file.GedcomVersion).IsValidValue(trimmedValue))
                                 {
                                     return ErrorMessage("\"" + trimmedValue + "\" is not a valid value for " + this.Tag);
                                 }
