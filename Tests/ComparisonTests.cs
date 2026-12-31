@@ -64,7 +64,7 @@ namespace Tests
         [TestMethod]
         public void CompareMinimalWithMaximal()
         {
-            CompareSubsetWithSuperset("minimal70", "maximal70", 812, 3);
+            CompareSubsetWithSuperset("minimal70", "maximal70", 863, 3);
         }
 
         [TestMethod]
@@ -82,7 +82,7 @@ namespace Tests
         [TestMethod]
         public void CompareTree2WithMaximal()
         {
-            CompareSubsetWithSuperset("maximal70-tree1", "maximal70", 760, 9);
+            CompareSubsetWithSuperset("maximal70-tree1", "maximal70", 811, 9);
         }
 
         [TestMethod]
@@ -94,7 +94,7 @@ namespace Tests
         [TestMethod]
         public void CompareLdsWithMaximal()
         {
-            CompareSubsetWithSuperset("maximal70-lds", "maximal70", 737, 12);
+            CompareSubsetWithSuperset("maximal70-lds", "maximal70", 788, 11);
         }
 
         [TestMethod]
@@ -112,7 +112,7 @@ namespace Tests
         [TestMethod]
         public void CompareMemories2WithMaximal()
         {
-            CompareSubsetWithSuperset("maximal70-memories2", "maximal70", 742, 11);
+            CompareSubsetWithSuperset("maximal70-memories2", "maximal70", 793, 11);
         }
 
         [TestMethod]

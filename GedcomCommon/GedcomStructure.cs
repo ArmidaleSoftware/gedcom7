@@ -1035,8 +1035,15 @@ namespace GedcomCommon
                             return ErrorMessage("\"" + this.LineVal + "\" is not a valid date period");
                         }
                         break;
+                    case "https://gedcom.io/terms/v7.1/type-Time#value":
+                        if (!string.IsNullOrEmpty(this.LineVal) && !IsValidTime(this.LineVal))
+                        {
+                            return ErrorMessage("\"" + this.LineVal + "\" is not a valid time");
+                        }
+                        break;
                     case "https://gedcom.io/terms/v5.5.1/type-TIME_VALUE":
                     case "https://gedcom.io/terms/v7/type-Time":
+                    case "https://gedcom.io/terms/v7.1/TIME-exact":
                         if (!IsValidTime(this.LineVal))
                         {
                             return ErrorMessage("\"" + this.LineVal + "\" is not a valid time");

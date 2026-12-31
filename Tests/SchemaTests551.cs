@@ -194,15 +194,27 @@ namespace Tests
         public void ValidatePointerNotePayloadResolvesRecord()
         {
             ValidateGedcomText(@"0 HEAD
+1 SOUR Test
 1 GEDC
 2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR ASCII
+1 SUBM @S1@
+0 @S1@ SUBM
+1 NAME Test
 0 @I1@ INDI
 1 NOTE @N1@
 0 TRLR
-", "Line 5: @N1@ has no associated record");
+", "Line 11: @N1@ has no associated record");
             ValidateGedcomText(@"0 HEAD
+1 SOUR Test
 1 GEDC
 2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR ASCII
+1 SUBM @S1@
+0 @S1@ SUBM
+1 NAME Test
 0 @I1@ INDI
 1 NOTE @N1@
 0 @N1@ NOTE Note text
