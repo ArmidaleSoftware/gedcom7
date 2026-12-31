@@ -27,8 +27,8 @@ jobs:
   deploy:
     runs-on: windows-2022
     env:
-      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
-      DOTNET_MSBUILD_SDK_RESOLVER_CLI_DIR: ${{ runner.temp }}/dotnet
+      DOTNET_INSTALL_DIR: ${{ github.workspace }}/../dotnet
+      DOTNET_MSBUILD_SDK_RESOLVER_CLI_DIR: ${{ github.workspace }}/../dotnet
     steps:
       - id: skip_check
         uses: fkirc/skip-duplicate-actions@v5
@@ -156,7 +156,7 @@ jobs:
     needs: deploy
     runs-on: ubuntu-latest
     env:
-      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+      DOTNET_INSTALL_DIR: ${{ github.workspace }}/../dotnet
     steps:
       - id: skip_check
         uses: fkirc/skip-duplicate-actions@v5

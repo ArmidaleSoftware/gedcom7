@@ -414,7 +414,7 @@ namespace GedcomCommon
         private static bool IsValidTime(string value)
         {
             if (value == null || value.Length == 0) return false;
-            Regex regex = new Regex(@"^(\d|[01]\d|2[0-3]):[0-5]\d(:[0-5]\d(.\d+)?)?(Z)?$");
+            Regex regex = new Regex(@"^([0-9]|[01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\.[0-9]+)?)?(Z)?$");
             return regex.IsMatch(value);
         }
 
@@ -1035,8 +1035,15 @@ namespace GedcomCommon
                             return ErrorMessage("\"" + this.LineVal + "\" is not a valid date period");
                         }
                         break;
+                    case "https://gedcom.io/terms/v7.1/type-Time#value":
+                        if (!string.IsNullOrEmpty(this.LineVal) && !IsValidTime(this.LineVal))
+                        {
+                            return ErrorMessage("\"" + this.LineVal + "\" is not a valid time");
+                        }
+                        break;
                     case "https://gedcom.io/terms/v5.5.1/type-TIME_VALUE":
                     case "https://gedcom.io/terms/v7/type-Time":
+                    case "https://gedcom.io/terms/v7.1/TIME-exact":
                         if (!IsValidTime(this.LineVal))
                         {
                             return ErrorMessage("\"" + this.LineVal + "\" is not a valid time");

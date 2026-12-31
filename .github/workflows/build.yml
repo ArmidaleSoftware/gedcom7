@@ -31,7 +31,7 @@ jobs:
         configurations: [Debug, Release]
     runs-on: windows-2022
     env:
-      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+      DOTNET_INSTALL_DIR: ${{ github.workspace }}/../dotnet
 
       # Path to the solution file relative to the root of the project.
       SOLUTION_FILE_PATH: Gedcom7.slnx
@@ -113,7 +113,7 @@ jobs:
         configurations: [Debug, Release]
     runs-on: ubuntu-latest
     env:
-      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+      DOTNET_INSTALL_DIR: ${{ github.workspace }}/../dotnet
 
       # Path to the solution file relative to the root of the project.
       SOLUTION_FILE_PATH: Gedcom7.slnx
