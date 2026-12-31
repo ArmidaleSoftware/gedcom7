@@ -16,7 +16,7 @@ The same Gedcom7 library is used by the online web site tools:
 # Prerequisites
 
 - Windows 10 or above, or Ubuntu
-- [Visual Studio 2022](https://visualstudio.microsoft.com/downloads/) 17.13 or later, any edition (the free Community edition will do), or .NET SDK 9.0.200 or later
+- [Visual Studio 2026](https://visualstudio.microsoft.com/downloads/) or later, any edition (the free Community edition will do), or .NET SDK 10.0.100 or later
 - This repository must be cloned recursively, or else you must run `git submodule update --recursive --init` after cloning.
 
 # GedValidate Command-line Tool Usage

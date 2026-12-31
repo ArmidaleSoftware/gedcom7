@@ -16,8 +16,7 @@ on:
 
 env:
   SOLUTION_FILE_PATH: Gedcom7.slnx
-  DOTNET_CORE_VERSION: 9.0.321
-  DOTNET_8_SDK_VERSION: 8.0.428
+  DOTNET_CORE_VERSION: 10.0.404
   BUILD_CONFIGURATION: Release
 
 permissions:
@@ -88,20 +87,11 @@ jobs:
         run: |
           Get-Content .\RELEASE_NOTES.md
 
-      - name: Add MSBuild to PATH
-        if: steps.skip_check.outputs.should_skip != 'true'
-        uses: microsoft/setup-msbuild@v3
-
-      - name: Set up VSTest Path
-        if: steps.skip_check.outputs.should_skip != 'true'
-        uses: darenm/Setup-VSTest@v1
-
       - name: Set up .NET
         if: steps.skip_check.outputs.should_skip != 'true'
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
         with:
           dotnet-version: |
-            ${{ env.DOTNET_8_SDK_VERSION }}
             ${{ env.DOTNET_CORE_VERSION }}
 
       - name: Restore NuGet packages
@@ -112,21 +102,19 @@ jobs:
       - name: Build
         if: steps.skip_check.outputs.should_skip != 'true'
         working-directory: ${{env.GITHUB_WORKSPACE}}
-        # Add additional options to the MSBuild command line here (like platform or verbosity level).
-        # See https://docs.microsoft.com/visualstudio/msbuild/msbuild-command-line-reference
-        run: msbuild /m /p:Configuration=${{env.BUILD_CONFIGURATION}} /p:Analysis='True' ${{env.SOLUTION_FILE_PATH}}
+        run: dotnet build ${{env.SOLUTION_FILE_PATH}} --configuration ${{env.BUILD_CONFIGURATION}} /p:Analysis='True'
 
       - name: Zip the directory
         shell: pwsh
         run: |
-          $source = "${{github.workspace}}/GedValidate/bin/${{env.BUILD_CONFIGURATION}}/net8.0/*"
-          $destination = "${{github.workspace}}/GedValidate/bin/${{env.BUILD_CONFIGURATION}}/net8.0/Windows-${{env.BUILD_CONFIGURATION}}-GedValidate.zip"
+          $source = "${{github.workspace}}/GedValidate/bin/${{env.BUILD_CONFIGURATION}}/net10.0/*"
+          $destination = "${{github.workspace}}/GedValidate/bin/${{env.BUILD_CONFIGURATION}}/net10.0/Windows-${{env.BUILD_CONFIGURATION}}-GedValidate.zip"
           Compress-Archive -Path $source -DestinationPath $destination
 
       - name: Run Basic Unit Tests
         if: steps.skip_check.outputs.should_skip != 'true'
-        working-directory: ./Tests/bin/${{env.BUILD_CONFIGURATION}}/net8.0
-        run: vstest.console.exe Tests.dll /Logger:trx
+        working-directory: ${{env.GITHUB_WORKSPACE}}
+        run: dotnet test ./Tests/Tests.csproj --configuration ${{env.BUILD_CONFIGURATION}} --no-build --logger "trx"
 
       - name: Create GitHub Release
         if: steps.skip_check.outputs.should_skip != 'true'
@@ -148,7 +136,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ${{github.workspace}}/GedValidate/bin/${{env.BUILD_CONFIGURATION}}/net8.0/Windows-${{env.BUILD_CONFIGURATION}}-GedValidate.zip
+          asset_path: ${{github.workspace}}/GedValidate/bin/${{env.BUILD_CONFIGURATION}}/net10.0/Windows-${{env.BUILD_CONFIGURATION}}-GedValidate.zip
           asset_name: Windows-${{env.BUILD_CONFIGURATION}}-GedValidate.zip
           asset_content_type: application/zip
 
@@ -178,7 +166,6 @@ jobs:
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
         with:
           dotnet-version: |
-            ${{ env.DOTNET_8_SDK_VERSION }}
             ${{ env.DOTNET_CORE_VERSION }}
 
       - name: Restore NuGet packages
@@ -205,7 +192,7 @@ jobs:
         if: steps.skip_check.outputs.should_skip != 'true'
         run: |
           tar -czf "${{github.workspace}}/Ubuntu-${{env.BUILD_CONFIGURATION}}-GedValidate.tar.gz" \
-            -C "${{github.workspace}}/GedValidate/bin/${{env.BUILD_CONFIGURATION}}/net8.0/linux-x64/publish/" .
+            -C "${{github.workspace}}/GedValidate/bin/${{env.BUILD_CONFIGURATION}}/net10.0/linux-x64/publish/" .
 
       - name: Upload Release Assets
         if: steps.skip_check.outputs.should_skip != 'true'
