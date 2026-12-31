@@ -414,7 +414,7 @@ namespace GedcomCommon
         private static bool IsValidTime(string value)
         {
             if (value == null || value.Length == 0) return false;
-            Regex regex = new Regex(@"^(\d|[01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z)?$");
+            Regex regex = new Regex(@"^([0-9]|[01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\.[0-9]+)?)?(Z)?$");
             return regex.IsMatch(value);
         }
 

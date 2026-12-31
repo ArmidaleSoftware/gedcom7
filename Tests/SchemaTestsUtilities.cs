@@ -1,12 +1,10 @@
 ﻿// Copyright (c) Armidale Software
 // SPDX-License-Identifier: MIT
-using Gedcom7;
 using GedcomCommon;
 using GedcomLoader;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 
 namespace Tests
@@ -400,30 +398,73 @@ namespace Tests
 ");
         }
 
-        private void ValidateInvalidTimePayload(GedcomVersion version, string value)
+        private void ValidateInvalidTimeExactPayload(GedcomVersion version, string value)
         {
             string versionString = GetGedcomVersionString(version);
             string additions = GetGedcomVersionHeaderAdditions(version);
+            string payload = (string.IsNullOrEmpty(value)) ? string.Empty : (" " + value);
 
             ValidateGedcomText(@"0 HEAD
 1 DATE 1 DEC 2023
-2 TIME " + value + @"
+2 TIME" + payload + @"
 1 GEDC
 2 VERS " + versionString + additions + @"
 0 TRLR
 ", "Line 3: \"" + value + "\" is not a valid time");
         }
 
-        private void ValidateValidTimePayload(GedcomVersion version, string value)
+        private void ValidateInvalidTimeValuePayload(GedcomVersion version, string value)
+        {
+            Assert.AreEqual(GedcomVersion.V71, version);
+
+            string versionString = GetGedcomVersionString(version);
+            string additions = GetGedcomVersionHeaderAdditions(version);
+            string payload = (string.IsNullOrEmpty(value)) ? string.Empty : (" " + value);
+
+            ValidateGedcomText(@"0 HEAD
+1 GEDC
+2 VERS " + versionString + additions + @"
+0 @I1@ INDI
+1 DEAT
+2 DATE 1 DEC 2023
+3 TIME" + payload + @"
+4 PHRASE Test
+0 TRLR
+", "Line 7: \"" + value + "\" is not a valid time");
+        }
+
+        private void ValidateValidTimeExactPayload(GedcomVersion version, string value)
         {
             string versionString = GetGedcomVersionString(version);
             string additional = GetGedcomVersionHeaderAdditions(version);
+            string payload = (string.IsNullOrEmpty(value)) ? string.Empty : (" " + value);
 
             ValidateGedcomText(@"0 HEAD
 1 DATE 1 DEC 2023
-2 TIME " + value + @"
+2 TIME" + payload + @"
 1 GEDC
 2 VERS " + versionString + additional + @"
+0 TRLR
+");
+        }
+
+        private void ValidateValidTimeValuePayload(GedcomVersion version, string value)
+        {
+            Assert.AreEqual(GedcomVersion.V71, version);
+
+            string versionString = GetGedcomVersionString(version);
+            string additional = GetGedcomVersionHeaderAdditions(version);
+
+            string payload = (string.IsNullOrEmpty(value)) ? string.Empty : (" " + value);
+
+            ValidateGedcomText(@"0 HEAD
+1 GEDC
+2 VERS " + versionString + additional + @"
+0 @I1@ INDI
+1 DEAT
+2 DATE 1 DEC 2023
+3 TIME" + payload + @"
+4 PHRASE Test
 0 TRLR
 ");
         }
@@ -434,18 +475,29 @@ namespace Tests
         protected void ValidateTimePayloadType(GedcomVersion version)
         {
             // Try some valid time values.
-            ValidateValidTimePayload(version, "02:50");
-            ValidateValidTimePayload(version, "2:50");
-            ValidateValidTimePayload(version, "2:50:00.00Z");
+            ValidateValidTimeExactPayload(version, "02:50");
+            ValidateValidTimeExactPayload(version, "2:50");
+            ValidateValidTimeExactPayload(version, "2:50:00.00Z");
 
             // Try some invalid time values.
-            ValidateInvalidTimePayload(version, " ");
-            ValidateInvalidTimePayload(version, "invalid");
-            ValidateInvalidTimePayload(version, "000:00");
-            ValidateInvalidTimePayload(version, "24:00:00");
-            ValidateInvalidTimePayload(version, "2:5");
-            ValidateInvalidTimePayload(version, "2:60");
-            ValidateInvalidTimePayload(version, "2:00:60");
+            ValidateInvalidTimeExactPayload(version, string.Empty);
+            ValidateInvalidTimeExactPayload(version, " ");
+            ValidateInvalidTimeExactPayload(version, "invalid");
+            ValidateInvalidTimeExactPayload(version, "000:00");
+            ValidateInvalidTimeExactPayload(version, "24:00:00");
+            ValidateInvalidTimeExactPayload(version, "2:5");
+            ValidateInvalidTimeExactPayload(version, "2:60");
+            ValidateInvalidTimeExactPayload(version, "2:00:60");
+            ValidateInvalidTimeExactPayload(version, "2:00:00x00");
+            ValidateInvalidTimeExactPayload(version, "12:34:56.١");
+
+            if (version == GedcomVersion.V71)
+            {
+                ValidateValidTimeValuePayload(version, string.Empty);
+                ValidateValidTimeValuePayload(version, "2:50:00.00Z");
+
+                ValidateInvalidTimeValuePayload(version, "24:00:00");
+            }
         }
 
         /// <summary>
